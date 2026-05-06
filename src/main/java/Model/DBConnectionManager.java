@@ -1,0 +1,39 @@
+package Model;
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+
+public class DBConnectionManager {
+    private static final String URL = "jdbc:postgresql://localhost:5432/fanfdb";
+
+    private static final String USER = "fanfuser";
+
+    private static final String PASSWORD = "fanfuser";
+
+    private static DBConnectionManager instance;
+
+    private DBConnectionManager() {
+        try {
+            Class.forName("org.postgresql.Driver");
+        } catch (ClassNotFoundException e) {
+            throw new RuntimeException("Pb de driver", e);
+        }
+    }
+
+    public Connection getConnection() throws SQLException{
+        return DriverManager.getConnection(URL, USER, PASSWORD);
+    }
+
+    public static DBConnectionManager getInstance() {
+        if (instance == null) {
+            synchronized (DBConnectionManager.class) {
+                if (instance == null) {
+                    instance = new DBConnectionManager();
+                }
+            }
+        }
+        
+        return instance;
+    }
+}
